@@ -1,0 +1,46 @@
+{
+  "UUID": "com.claude.usage-monitor",
+  "Name": "Claude Usage Monitor",
+  "Author": "Mathieu",
+  "Description": "Monitor your Claude AI usage limits with real-time progress display",
+  "Version": "1.0.0",
+  "CodePath": "bin/plugin.js",
+  "Icon": "imgs/plugin-icon",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "enabled"
+  },
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "10.15"
+    }
+  ],
+  "Category": "Utilities",
+  "CategoryIcon": "imgs/plugin-icon",
+  "Actions": [
+    {
+      "UUID": "com.claude.usage-monitor.display",
+      "Name": "Claude Usage",
+      "Icon": "imgs/action-icon",
+      "Tooltip": "Displays Claude AI usage percentage and reset time",
+      "PropertyInspectorPath": "ui/usage-monitor.html",
+      "Controllers": ["Keypad"],
+      "States": [
+        {
+          "TitleAlignment": "middle",
+          "FontSize": "1",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

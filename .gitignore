@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output (keep source, not compiled)
+com.claude.usage-monitor.sdPlugin/bin/plugin.js
+com.claude.usage-monitor.sdPlugin/bin/plugin.js.map
+com.claude.usage-monitor.sdPlugin/bin/node_modules/
+com.claude.usage-monitor.sdPlugin/bin/package-lock.json
+com.claude.usage-monitor.sdPlugin/bin/dist/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+
+# Claude Code local settings
+.claude/

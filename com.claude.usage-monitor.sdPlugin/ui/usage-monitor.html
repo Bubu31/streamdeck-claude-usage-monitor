@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Claude Usage Monitor</title>
+    <link
+      rel="stylesheet"
+      href="https://sdpi-components.dev/releases/v3/sdpi-components.css"
+    />
+    <script src="https://sdpi-components.dev/releases/v3/sdpi-components.js"></script>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background-color: #2d2d2d;
+        color: #f0f0f0;
+        padding: 0;
+        margin: 0;
+      }
+
+      .sdpi-wrapper {
+        padding: 0 8px;
+      }
+
+      .section {
+        margin-bottom: 16px;
+        padding: 12px;
+        background-color: #383838;
+        border-radius: 6px;
+      }
+
+      .section-title {
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #00d4aa;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .help-text {
+        font-size: 11px;
+        color: #999;
+        margin-top: 8px;
+        line-height: 1.5;
+        padding: 8px;
+        background-color: #2d2d2d;
+        border-radius: 4px;
+        border-left: 3px solid #00d4aa;
+      }
+
+      .help-text strong {
+        color: #00d4aa;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .help-text ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .help-text li {
+        margin-bottom: 4px;
+      }
+
+      .help-text a {
+        color: #00d4aa;
+        text-decoration: none;
+      }
+
+      .help-text a:hover {
+        text-decoration: underline;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+
+      .status-connected {
+        background-color: #00d4aa;
+      }
+      .status-disconnected {
+        background-color: #ff6b6b;
+      }
+      .status-unknown {
+        background-color: #888;
+      }
+
+      .status-text {
+        font-size: 11px;
+        color: #aaa;
+      }
+
+      sdpi-item {
+        margin-bottom: 8px;
+      }
+
+      sdpi-textarea {
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 11px;
+      }
+
+      .warning-box {
+        background-color: #3d2d1a;
+        border: 1px solid #ff8c00;
+        border-radius: 4px;
+        padding: 8px;
+        margin-top: 8px;
+        font-size: 11px;
+        color: #ffaa44;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sdpi-wrapper">
+      <!-- Authentication Section -->
+      <div class="section">
+        <div class="section-title">Authentication</div>
+
+        <sdpi-item label="Session Cookie">
+          <sdpi-textarea
+            setting="sessionCookie"
+            placeholder="Paste your complete cookie string here..."
+            rows="4"
+            global
+          ></sdpi-textarea>
+        </sdpi-item>
+
+        <div class="help-text">
+          <strong>How to get your cookies:</strong>
+          <ol>
+            <li>
+              Open
+              <a href="https://claude.ai" target="_blank">claude.ai</a> in Chrome
+            </li>
+            <li>Log in to your account</li>
+            <li>Press <kbd>F12</kbd> to open DevTools</li>
+            <li>Go to <b>Network</b> tab</li>
+            <li>Refresh the page (F5)</li>
+            <li>Click on any request to claude.ai</li>
+            <li>In <b>Headers</b>, find <b>Cookie:</b> in Request Headers</li>
+            <li>Right-click → Copy value</li>
+            <li>Paste the entire cookie string above</li>
+          </ol>
+        </div>
+
+        <div class="warning-box">
+          Your cookie expires periodically. If you see "Error" on the button,
+          you may need to update your cookie.
+        </div>
+      </div>
+
+      <!-- Display Settings Section -->
+      <div class="section">
+        <div class="section-title">Display</div>
+
+        <sdpi-item label="Show on button">
+          <sdpi-select setting="displayMode">
+            <option value="both">Time remaining</option>
+            <option value="percentage">Percentage only</option>
+            <option value="time">Time only</option>
+          </sdpi-select>
+        </sdpi-item>
+
+        <sdpi-item label="Refresh every">
+          <sdpi-select setting="refreshInterval">
+            <option value="30" selected>30 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="120">2 minutes</option>
+            <option value="300">5 minutes</option>
+            <option value="600">10 minutes</option>
+          </sdpi-select>
+        </sdpi-item>
+      </div>
+
+      <!-- Status Section -->
+      <div class="section">
+        <div class="section-title">Status</div>
+        <div id="connectionStatus">
+          <span class="status-indicator status-unknown"></span>
+          <span class="status-text">Checking...</span>
+        </div>
+        <div id="lastUpdate" class="status-text" style="margin-top: 8px">
+          Last update: Never
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Update status display when we receive global settings
+      const { streamDeckClient } = SDPIComponents;
+
+      function updateStatus(settings) {
+        const statusEl = document.getElementById("connectionStatus");
+        const lastUpdateEl = document.getElementById("lastUpdate");
+
+        if (settings.lastFetchTime) {
+          const date = new Date(settings.lastFetchTime);
+          lastUpdateEl.textContent = `Last update: ${date.toLocaleTimeString()}`;
+        }
+
+        if (settings.lastUsageData) {
+          const data = settings.lastUsageData;
+          statusEl.innerHTML = `
+            <span class="status-indicator status-connected"></span>
+            <span class="status-text">Connected - ${data.percentageUsed}% used, resets in ${data.resetTimeFormatted}</span>
+          `;
+        } else if (settings.sessionCookie) {
+          statusEl.innerHTML = `
+            <span class="status-indicator status-unknown"></span>
+            <span class="status-text">Cookie configured, waiting for first update...</span>
+          `;
+        } else {
+          statusEl.innerHTML = `
+            <span class="status-indicator status-disconnected"></span>
+            <span class="status-text">Not configured - please add your session cookie above</span>
+          `;
+        }
+      }
+
+      // Listen for global settings updates
+      if (streamDeckClient && streamDeckClient.onDidReceiveGlobalSettings) {
+        streamDeckClient.onDidReceiveGlobalSettings((settings) => {
+          updateStatus(settings);
+        });
+      }
+
+      // Request current global settings on load
+      if (streamDeckClient && streamDeckClient.getGlobalSettings) {
+        streamDeckClient.getGlobalSettings().then((settings) => {
+          updateStatus(settings || {});
+        });
+      }
+    </script>
+  </body>
+</html>

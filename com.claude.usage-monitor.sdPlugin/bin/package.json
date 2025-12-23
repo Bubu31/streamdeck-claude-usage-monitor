@@ -1,0 +1,7 @@
+{
+  "name": "claude-usage-monitor-plugin",
+  "type": "commonjs",
+  "dependencies": {
+    "chrome-cookies-secure": "^3.0.0"
+  }
+}
